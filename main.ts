@@ -1,1 +1,2 @@
-$=require('fs'),s=process.env.MAKEFUN_INPUT_DIR??'/input',n=process.env.MAKEFUN_OUTPUT_DIR??'/output',k=$.readdirSync(s)[0],h=$.readFileSync(s+'/'+k,'utf8').slice(0,-1).split('\n'),$.writeFileSync(n+'/'+k.slice(0,-2)+'out',h.map(N=>[N,N.split('\t')[1].replace(/\d+/g,R=>R.padStart(99,0))]).sort(([,_],[,T])=>(_>T)-(_<T)).map(_=>_[0]).join('\n')+'\n')
+$=require('fs')
+s=process.env.MAKEFUN_INPUT_DIR??'/input',n=process.env.MAKEFUN_OUTPUT_DIR??'/output',k=$.readdirSync(s)[0],h=$.readFileSync(s+'/'+k,'utf8').slice(0,-1).split('\n'),$.writeFileSync(n+'/'+k.slice(0,-2)+'out',h.map(N=>[N,N.split('\t')[1].replace(/\d+/g,R=>R.padStart(99,0))]).sort(([,_],[,T])=>(_>T)-(_<T)).map(_=>_[0]).join('\n')+'\n')
