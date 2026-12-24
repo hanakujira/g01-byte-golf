@@ -1,57 +1,15 @@
-// G01 Byte Golf - stable, numeric-aware sort of TSV rows by their second field.
-// Node 22 runs this TypeScript file directly. The grader names one case file in
-// the input directory; we write the answer under the same case id in the output
-// directory. MAKEFUN_*_DIR is set by grade-local's process driver; the grader's
-// container leaves them unset and mounts /input and /output.
-const fs = require('node:fs')
-
-const inputDir = process.env.MAKEFUN_INPUT_DIR || '/input'
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output'
-const fileName = fs.readdirSync(inputDir)[0]
-const input = fs.readFileSync(inputDir + '/' + fileName, 'utf8')
-
-// Every row, including the last, ends in LF, and no row is empty.
-const rows: string[] = input.split('\n')
+const fs = require('fs')
+const env = process.env
+const inputDir = env.MAKEFUN_INPUT_DIR || '/input'
+const outputDir = env.MAKEFUN_OUTPUT_DIR || '/output'
+const name = fs.readdirSync(inputDir)[0]
+const rows: string[] = fs.readFileSync(inputDir + '/' + name, 'utf8').split('\n')
 rows.pop()
 
-function key(row: string): string {
-  const first = row.indexOf('\t')
-  const second = row.indexOf('\t', first + 1)
-  return row.slice(first + 1, second < 0 ? undefined : second)
-}
+// Canonical key: each digit run becomes its numeric value padded to 100 digits.
+// Comparing these strings with JavaScript < is then exactly the required order.
+const canon = (s: string) => s.replace(/\d+/g, (d) => d.replace(/^0+/, '').padStart(100, '0'))
 
-function isDigit(c: number): boolean {
-  return c >= 48 && c <= 57
-}
-
-// Compare keys as alternating digit runs and single other characters.
-function compare(a: string, b: string): number {
-  let i = 0
-  let j = 0
-  while (i < a.length && j < b.length) {
-    const x = a.charCodeAt(i)
-    const y = b.charCodeAt(j)
-    if (isDigit(x) && isDigit(y)) {
-      // Digit runs compare by numeric value, ignoring leading zeros.
-      const p = i
-      const q = j
-      while (i < a.length && isDigit(a.charCodeAt(i))) i++
-      while (j < b.length && isDigit(b.charCodeAt(j))) j++
-      const u = a.slice(p, i).replace(/^0+/, '')
-      const v = b.slice(q, j).replace(/^0+/, '')
-      if (u.length !== v.length) return u.length - v.length
-      if (u !== v) return u < v ? -1 : 1
-    } else {
-      // Every other part compares by ASCII code.
-      if (x !== y) return x - y
-      i++
-      j++
-    }
-  }
-  // The key that runs out first comes first.
-  return (a.length - i) - (b.length - j)
-}
-
-// Array.prototype.sort is stable in Node 22, so equal keys keep input order.
-rows.sort((a, b) => compare(key(a), key(b)))
-fs.writeFileSync(outputDir + '/' + fileName.replace(/\.in$/, '.out'), rows.join('\n') + '\n')
+const keyed = rows.map((row) => [canon(row.split('\t')[1]), row] as const)
+keyed.sort((a, b) => (a[0] > b[0] ? 1 : a[0] < b[0] ? -1 : 0))
+fs.writeFileSync(outputDir + '/' + name.replace(/\.in$/, '.out'), keyed.map((x) => x[1]).join('\n') + '\n')
